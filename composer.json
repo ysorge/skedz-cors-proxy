@@ -1,0 +1,32 @@
+{
+  "name": "skedz/cors-proxy",
+  "description": "Simple CORS proxy with domain whitelist",
+  "type": "project",
+  "license": "AGPLv3",
+  "keywords": [
+    "cors",
+    "proxy",
+    "conference",
+    "schedule",
+    "skedz"
+  ],
+  "authors": [
+    {
+      "name": "Yves Sorge"
+    }
+  ],
+  "require": {
+    "php": ">=8.0",
+    "ext-curl": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Skedz\\CorsProxy\\": "src/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true
+  }
+}

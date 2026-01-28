@@ -1,0 +1,25 @@
+services:
+  cors-proxy:
+    build: .
+    container_name: skedz-cors-proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./config:/var/www/html/config:ro
+      - ./.env:/var/www/html/.env:ro
+      - ./logs:/var/www/html/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    # Security hardening - commented out as it prevents container startup
+    # Issue: no-new-privileges prevents docker-php-entrypoint from executing
+    # Alternative: Use unprivileged user in Dockerfile (already using www-data)
+    # security_opt:
+    #   - no-new-privileges:true
+    read_only: false
+    tmpfs:
+      - /tmp:nosuid,size=100M  # Removed noexec to allow PHP tmp operations

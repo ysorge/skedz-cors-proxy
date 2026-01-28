@@ -1,0 +1,118 @@
+# Nginx configuration for Skedz CORS Proxy
+# Production-ready with security best practices
+#
+# Usage:
+# 1. Copy to /etc/nginx/sites-available/cors-proxy
+# 2. Edit server_name and paths
+# 3. Link to sites-enabled: ln -s /etc/nginx/sites-available/cors-proxy /etc/nginx/sites-enabled/
+# 4. Test: nginx -t
+# 5. Reload: systemctl reload nginx
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name cors-proxy.example.com;
+    
+    # Redirect HTTP to HTTPS in production
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name cors-proxy.example.com;
+    
+    # Document root
+    root /var/www/cors-proxy/public;
+    index index.php;
+    
+    # SSL configuration (use Let's Encrypt)
+    ssl_certificate /etc/letsencrypt/live/cors-proxy.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/cors-proxy.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    
+    # HSTS (uncomment after testing HTTPS works)
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    
+    # Security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Permitted-Cross-Domain-Policies "none" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()" always;
+    
+    # Remove server signature
+    server_tokens off;
+    more_clear_headers Server;
+    more_clear_headers X-Powered-By;
+    
+    # Logs
+    access_log /var/log/nginx/cors-proxy-access.log;
+    error_log /var/log/nginx/cors-proxy-error.log;
+    
+    # Rate limiting (adjust as needed)
+    limit_req_zone $binary_remote_addr zone=cors_limit:10m rate=10r/s;
+    limit_req zone=cors_limit burst=20 nodelay;
+    limit_req_status 429;
+    
+    # Connection limits
+    limit_conn_zone $binary_remote_addr zone=addr:10m;
+    limit_conn addr 10;
+    
+    # Client limits
+    client_max_body_size 10M;
+    client_body_timeout 30s;
+    client_header_timeout 30s;
+    
+    # Hide sensitive files
+    location ~ /\. {
+        deny all;
+    }
+    
+    location ~ \.(env|log|md|json|lock|yml|yaml)$ {
+        deny all;
+    }
+    
+    # Health check endpoint (no rate limit)
+    location = /health {
+        limit_req off;
+        try_files $uri /index.php?$query_string;
+    }
+    
+    # Main proxy location
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+    
+    # PHP-FPM configuration
+    location ~ \.php$ {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;  # Adjust PHP version as needed
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+        
+        # Security
+        fastcgi_hide_header X-Powered-By;
+        
+        # Timeouts (match .env settings)
+        fastcgi_connect_timeout 30s;
+        fastcgi_send_timeout 30s;
+        fastcgi_read_timeout 30s;
+        
+        # Buffer settings for large responses
+        fastcgi_buffers 16 16k;
+        fastcgi_buffer_size 32k;
+    }
+    
+    # Deny access to other PHP files
+    location ~* ^.+\.php$ {
+        deny all;
+    }
+}

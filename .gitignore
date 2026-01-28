@@ -1,0 +1,34 @@
+# Ignore environment configuration
+.env
+
+# Ignore custom whitelist
+config/domains.txt
+config/domains.custom.txt
+
+# Ignore logs
+logs/
+*.log
+
+# Ignore vendor (if using composer)
+/vendor/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.phpunit.result.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+.directory
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Docker volumes
+docker-data/

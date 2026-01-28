@@ -1,0 +1,25 @@
+# Ignore configuration files
+.env
+config/domains.txt
+
+# Ignore logs
+logs/
+*.log
+
+# Ignore composer dependencies (if used)
+/vendor/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup

@@ -1,0 +1,63 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Redirect to index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# CORS headers are set by PHP (ProxyHandler.php) to avoid duplicates
+
+# Security headers
+<IfModule mod_headers.c>
+    # Prevent MIME-sniffing attacks
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Prevent clickjacking (proxy shouldn't be framed)
+    Header always set X-Frame-Options "DENY"
+    
+    # XSS protection (legacy, but doesn't hurt)
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Don't send referrer to protect privacy
+    Header always set Referrer-Policy "no-referrer"
+    
+    # Disable Flash/PDF cross-domain access
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+    
+    # Disable browser features (proxy doesn't need them)
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    
+    # Remove server signatures (security through obscurity)
+    Header always unset X-Powered-By
+    Header always unset Server
+    
+    # HTTPS enforcement (if behind SSL termination proxy)
+    # Uncomment in production with HTTPS:
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Prevent access to sensitive files
+<FilesMatch "\.(env|log|md|json|lock|yml|yaml)$">
+    Require all denied
+</FilesMatch>
+
+# PHP settings
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value memory_limit 128M
+    php_value max_execution_time 30
+    # Disable dangerous functions
+    php_value disable_functions "exec,passthru,shell_exec,system,proc_open,popen,curl_multi_exec,show_source"
+</IfModule>
+
+# Rate limiting (requires mod_ratelimit or mod_qos)
+# <IfModule mod_ratelimit.c>
+#     SetOutputFilter RATE_LIMIT
+#     SetEnv rate-limit 400
+# </IfModule>

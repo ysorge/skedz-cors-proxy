@@ -1,0 +1,25 @@
+# Skedz CORS Proxy - Domain Whitelist
+# 
+# Add one domain per line
+# Comments start with #
+# Wildcards are supported with *
+
+# Conference platforms
+*.pretalx.com
+pretalx.com
+
+# FOSDEM
+fosdem.org
+*.fosdem.org
+
+# CCC Events
+events.ccc.de
+*.events.ccc.de
+c3voc.de
+*.c3voc.de
+
+# Example wildcards:
+# *.example.org    # Matches any.example.org, sub.example.org, etc.
+# example.org      # Matches only exactly example.org
+
+# Add your domains below:
