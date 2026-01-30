@@ -70,7 +70,7 @@ MAX_SIZE_MB=10
 TIMEOUT_SECONDS=30
 CACHE_TTL_SECONDS=3600
 
-# Logging (see LOGGING.md for setup)
+# Logging
 ENABLE_LOGGING=false
 
 # Debug mode (shows detailed errors and health info)
@@ -108,7 +108,7 @@ api.events.ccc.de
 - `fosdem.org` matches only exactly `fosdem.org`
 
 **Best Practice:**
-- Use `domains.example.txt` as a template (committed to git)
+- Use `domains.example.txt` as a template
 - Create `domains.txt` from the template (gitignored)
 - Add your domains directly to `domains.txt`
 - Whitelist auto-reloads every hour (configurable via `RELOAD_INTERVAL`)
@@ -222,4 +222,4 @@ See [LICENSE](LICENSE) for details.
 
 ## Author
 
-The Skedz CORS Proxy was created by Yves Sorge for FOSDEM 2026.
+The Skedz CORS Proxy was created by Yves Sorge for [FOSDEM](https://fosdem.org/) 2026.
